@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeineLatex - Sign In</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #0a66c2;
+            --green-dark: #004182;
+            --green-light: #e8f0fe;
+            --text: #333;
+            --text-muted: #888;
+            --border: #ddd;
+            --bg: #f5f5f5;
+            --font: 'Lato', system-ui, -apple-system, sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .auth-container {
+            width: 420px;
+            max-width: 94%;
+        }
+        .auth-logo {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .auth-logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .auth-logo p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-top: 6px;
+        }
+        .auth-card {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .auth-tabs {
+            display: flex;
+            border-bottom: 1px solid #eee;
+        }
+        .auth-tab {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-family: var(--font);
+        }
+        .auth-tab.active {
+            color: var(--green);
+            border-bottom-color: var(--green);
+        }
+        .auth-tab:hover:not(.active) {
+            color: var(--text);
+        }
+        .auth-form {
+            padding: 24px;
+            display: none;
+        }
+        .auth-form.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group:last-of-type {
+            margin-bottom: 22px;
+        }
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: var(--font);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(10,102,194,0.15);
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 11px;
+            background: var(--green);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: background 0.2s;
+        }
+        .btn-submit:hover {
+            background: #1a7fd4;
+        }
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .error-msg {
+            background: #fef2f2;
+            border: 1px solid #fca5a5;
+            color: #dc2626;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .error-msg.visible {
+            display: block;
+        }
+        .success-msg {
+            background: var(--green-light);
+            border: 1px solid #bfdbfe;
+            color: #0a66c2;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .success-msg.visible {
+            display: block;
+        }
+        .auth-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-logo">
+            <h1>
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="M12 2C8 2 4 6.5 4 11c0 3.5 2 6.5 5 8 .3-1.5.8-3 1.5-4.5C11.2 13 12 11 12 9c0 3 1.5 6 3 8.5.8 1.3 1.3 2.8 1.5 4C19.5 19.5 20 16 20 13c0-6-4-11-8-11z" fill="#0a66c2"/></svg>
+                MeineLatex
+            </h1>
+            <p>Collaborative LaTeX Editor</p>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Sign In</button>
+                <button class="auth-tab" data-tab="register">Create Account</button>
+            </div>
+
+            <!-- Login Form -->
+            <form class="auth-form active" id="loginForm">
+                <div class="error-msg" id="loginError"></div>
+                <div class="form-group">
+                    <label class="form-label" for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" class="form-input" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="Your password" required>
+                </div>
+                <button type="submit" class="btn-submit" id="loginBtn">Sign In</button>
+            </form>
+
+            <!-- Register Form -->
+            <form class="auth-form" id="registerForm">
+                <div class="error-msg" id="registerError"></div>
+                <div class="success-msg" id="registerSuccess"></div>
+                <div class="form-group">
+                    <label class="form-label" for="regName">Full Name</label>
+                    <input type="text" id="regName" class="form-input" placeholder="Your name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regEmail">Email</label>
+                    <input type="email" id="regEmail" class="form-input" placeholder="you@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regPassword">Password</label>
+                    <input type="password" id="regPassword" class="form-input" placeholder="At least 6 characters" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="regConfirm">Confirm Password</label>
+                    <input type="password" id="regConfirm" class="form-input" placeholder="Repeat your password" required minlength="6">
+                </div>
+                <button type="submit" class="btn-submit" id="registerBtn">Create Account</button>
+            </form>
+        </div>
+
+        <div class="auth-footer">
+            Self-hosted LaTeX editor for teams
+        </div>
+    </div>
+
+    <script>
+        const tabs = document.querySelectorAll('.auth-tab');
+        const forms = document.querySelectorAll('.auth-form');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                forms.forEach(f => f.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab + 'Form').classList.add('active');
+            });
+        });
+
+        function showError(el, msg) {
+            el.textContent = msg;
+            el.classList.add('visible');
+        }
+        function hideError(el) {
+            el.classList.remove('visible');
+        }
+        function showSuccess(el, msg) {
+            el.textContent = msg;
+            el.classList.add('visible');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('loginError');
+            hideError(errEl);
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true;
+            btn.textContent = 'Signing in...';
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('loginEmail').value.trim(),
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    window.location.href = '/dashboard.html';
+                } else {
+                    showError(errEl, data.error || 'Login failed');
+                }
+            } catch (err) {
+                showError(errEl, 'Connection error. Please try again.');
+            }
+            btn.disabled = false;
+            btn.textContent = 'Sign In';
+        });
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('registerError');
+            const sucEl = document.getElementById('registerSuccess');
+            hideError(errEl);
+            hideError(sucEl);
+
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirm = document.getElementById('regConfirm').value;
+
+            if (password !== confirm) {
+                showError(errEl, 'Passwords do not match');
+                return;
+            }
+
+            const btn = document.getElementById('registerBtn');
+            btn.disabled = true;
+            btn.textContent = 'Creating account...';
+            try {
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showSuccess(sucEl, 'Account created! Redirecting...');
+                    setTimeout(() => { window.location.href = '/dashboard.html'; }, 800);
+                } else {
+                    showError(errEl, data.error || 'Registration failed');
+                }
+            } catch (err) {
+                showError(errEl, 'Connection error. Please try again.');
+            }
+            btn.disabled = false;
+            btn.textContent = 'Create Account';
+        });
+
+        // If already logged in, redirect to dashboard
+        fetch('/api/auth/me').then(r => r.json()).then(d => {
+            if (d.success) window.location.href = '/dashboard.html';
+        }).catch(() => {});
+    </script>
+</body>
+</html>

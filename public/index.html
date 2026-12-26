@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeineLatex</title>
+    <script>window.location.href = '/landing.html';</script>
+    <style>
+        :root {
+            --bar-bg: #3c3c3c;
+            --bar-text: #ccc;
+            --green: #0a66c2;
+            --green-dark: #004182;
+            --blue-toggle: #4285f4;
+            --sidebar-bg: #e8e8e8;
+            --sidebar-border: #ccc;
+            --tab-bg: #e8e8e8;
+            --toolbar-bg: #f5f5f5;
+            --toolbar-border: #d4d4d4;
+            --editor-bg: #fff;
+            --line-bg: #fafafa;
+            --line-color: #b0b0b0;
+            --line-border: #eee;
+            --preview-bg: #d5d5d5;
+            --preview-toolbar: #e8e8e8;
+            --divider: #d4d4d4;
+            --icon-color: #555;
+            --icon-muted: #777;
+            --text: #333;
+            --text-muted: #888;
+            --font: 'Lato', system-ui, -apple-system, sans-serif;
+            --font-code: 'Source Code Pro', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: #f0f0f0;
+            color: var(--text);
+        }
+
+        button { font-family: var(--font); cursor: pointer; }
+
+        /* ===== TOP MENU BAR ===== */
+        .topbar {
+            height: 40px;
+            background: var(--bar-bg);
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 0; }
+        .topbar-logo {
+            width: 36px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; margin-right: 4px;
+        }
+        .topbar-menu {
+            background: none; border: none;
+            color: var(--bar-text); font-size: 13px;
+            padding: 6px 10px;
+        }
+        .topbar-menu:hover { color: #fff; background: rgba(255,255,255,0.1); border-radius: 3px; }
+        .btn-upgrade {
+            background: var(--green); border: none; color: #fff;
+            font-size: 12px; padding: 4px 14px; border-radius: 3px;
+            font-weight: 600; margin-left: 8px;
+        }
+        .btn-upgrade:hover { background: #1a7fd4; }
+        .topbar-center {
+            flex: 1; display: flex; justify-content: center;
+        }
+        .topbar-docname {
+            display: flex; align-items: center; gap: 4px; cursor: pointer;
+            color: #eee; font-size: 13px; font-weight: 500;
+            background: none; border: none; padding: 4px 8px; border-radius: 3px;
+        }
+        .topbar-docname:hover { background: rgba(255,255,255,0.1); }
+        .topbar-right { display: flex; align-items: center; gap: 2px; }
+        .topbar-action {
+            background: none; border: none; color: var(--bar-text);
+            font-size: 13px; padding: 6px 12px;
+            display: flex; align-items: center; gap: 5px;
+        }
+        .topbar-action:hover { color: #fff; background: rgba(255,255,255,0.1); border-radius: 3px; }
+        .btn-share {
+            background: var(--green); border: none; color: #fff;
+            font-size: 13px; padding: 5px 16px; border-radius: 3px;
+            font-weight: 600; display: flex; align-items: center; gap: 6px;
+            margin-left: 6px;
+        }
+        .btn-share:hover { background: #1a7fd4; }
+
+        /* ===== MAIN WORKSPACE ===== */
+        .workspace { flex: 1; display: flex; overflow: hidden; }
+
+        /* ===== LEFT ICON SIDEBAR ===== */
+        .icon-sidebar {
+            width: 40px; background: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            display: flex; flex-direction: column; align-items: center;
+            padding-top: 4px; gap: 2px; flex-shrink: 0;
+        }
+        .sidebar-btn {
+            width: 32px; height: 32px; background: none; border: none;
+            border-radius: 4px; display: flex; align-items: center;
+            justify-content: center; color: var(--icon-muted);
+        }
+        .sidebar-btn:hover { background: #d0d0d0; color: #444; }
+        .sidebar-btn.active { background: #d0d0d0; color: #444; }
+        .sidebar-spacer { flex: 1; }
+
+        /* ===== EDITOR PANEL ===== */
+        .editor-panel { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+        .file-tabs {
+            height: 32px; background: var(--tab-bg);
+            border-bottom: 1px solid var(--sidebar-border);
+            display: flex; align-items: flex-end; padding: 0;
+            flex-shrink: 0;
+        }
+        .file-tab {
+            display: flex; align-items: center; gap: 6px;
+            padding: 5px 14px; background: #fff;
+            border: 1px solid var(--sidebar-border);
+            border-bottom: 1px solid #fff;
+            border-radius: 4px 4px 0 0; margin-left: 8px;
+            margin-bottom: -1px; cursor: pointer;
+            font-size: 12px; color: var(--text);
+        }
+
+        .toolbar {
+            height: 34px; background: var(--toolbar-bg);
+            border-bottom: 1px solid var(--toolbar-border);
+            display: flex; align-items: center;
+            padding: 0 8px; gap: 1px; flex-shrink: 0;
+        }
+        .tool-btn {
+            background: none; border: none; padding: 4px 5px;
+            border-radius: 3px; display: flex; align-items: center;
+            color: var(--icon-color); font-family: var(--font);
+        }
+        .tool-btn:hover { background: #e0e0e0; }
+        .tool-sep { width: 1px; height: 18px; background: #d0d0d0; margin: 0 4px; }
+        .tool-spacer { flex: 1; }
+        .toggle-group { display: flex; border-radius: 4px; overflow: hidden; margin-right: 8px; }
+        .toggle-btn {
+            border: none; padding: 4px 14px; font-size: 12px;
+            cursor: pointer; font-family: var(--font);
+        }
+        .toggle-btn.active { background: var(--blue-toggle); color: #fff; font-weight: 600; }
+        .toggle-btn:not(.active) { background: #e0e0e0; color: #555; }
+
+        .editor-body { flex: 1; overflow: hidden; position: relative; }
+        .CodeMirror {
+            height: 100% !important;
+            font-family: var(--font-code) !important;
+            font-size: 13px !important;
+        }
+
+        /* ===== DIVIDER ===== */
+        .panel-divider {
+            width: 5px; background: var(--divider); cursor: col-resize;
+            flex-shrink: 0; position: relative;
+        }
+        .panel-divider:hover { background: var(--blue-toggle); }
+        .panel-divider::after {
+            content: '';
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 3px; height: 24px;
+            background: radial-gradient(circle, #aaa 1.5px, transparent 1.5px);
+            background-size: 3px 8px;
+        }
+
+        /* ===== PDF PREVIEW ===== */
+        .preview-panel {
+            flex: 1; display: flex; flex-direction: column;
+            background: var(--preview-bg); min-width: 0;
+        }
+        .preview-toolbar {
+            height: 40px; background: var(--preview-toolbar);
+            border-bottom: 1px solid var(--sidebar-border);
+            display: flex; align-items: center;
+            padding: 0 10px; gap: 6px; flex-shrink: 0;
+        }
+        .btn-recompile {
+            display: flex; align-items: center; border-radius: 4px;
+            overflow: hidden;
+        }
+        .btn-recompile-main {
+            background: var(--green); border: none; color: #fff;
+            font-size: 13px; padding: 5px 14px; font-weight: 600;
+            display: flex; align-items: center; gap: 6px;
+            font-family: var(--font);
+        }
+        .btn-recompile-main:hover { background: #1a7fd4; }
+        .btn-recompile-drop {
+            background: var(--green-dark); border: none;
+            border-left: 1px solid rgba(255,255,255,0.3);
+            color: #fff; padding: 5px 8px; display: flex; align-items: center;
+        }
+        .btn-recompile-drop:hover { background: #0a66c2; }
+        .page-nav {
+            display: flex; align-items: center; gap: 2px; margin-left: 8px;
+        }
+        .page-nav button {
+            background: none; border: none; padding: 2px; color: #666;
+            display: flex; align-items: center;
+        }
+        .page-nav button:hover { color: #333; }
+        .page-input {
+            width: 28px; text-align: center; border: 1px solid #ccc;
+            border-radius: 3px; font-size: 12px; padding: 2px;
+            font-family: var(--font); background: #fff;
+        }
+        .preview-body {
+            flex: 1; display: flex; align-items: flex-start;
+            justify-content: center; padding: 20px; overflow: auto;
+        }
+        .pdf-frame {
+            width: 100%; height: 100%; border: none; background: #fff;
+        }
+        .pdf-loading {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); text-align: center;
+            color: var(--icon-muted);
+        }
+        .pdf-loading svg { animation: spin 1.5s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== WELCOME MODAL ===== */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.25s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal {
+            background: #fff; border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 480px; max-width: 92%;
+            transform: translateY(16px); opacity: 0; transition: all 0.25s;
+        }
+        .modal-overlay.active .modal { transform: translateY(0); opacity: 1; }
+        .modal-header {
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid #eee;
+        }
+        .modal-header h2 {
+            font-size: 18px; font-weight: 700; color: #111;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .modal-body { padding: 20px 24px; }
+        .modal-footer {
+            padding: 14px 24px; border-top: 1px solid #eee;
+            display: flex; justify-content: flex-end; gap: 10px;
+        }
+        .form-label {
+            display: block; margin-bottom: 6px;
+            font-weight: 600; font-size: 13px; color: #333;
+        }
+        .form-input {
+            width: 100%; padding: 9px 12px;
+            border: 1px solid #ccc; border-radius: 6px;
+            font-family: var(--font); font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(10,102,194,0.15); }
+        .form-hint { margin-top: 4px; font-size: 12px; color: var(--text-muted); }
+        .form-group { margin-bottom: 16px; }
+        .form-group:last-child { margin-bottom: 0; }
+        .choices { display: flex; gap: 10px; margin-top: 8px; }
+        .choice {
+            flex: 1; border: 2px solid #e5e5e5; border-radius: 8px;
+            padding: 16px; cursor: pointer; text-align: center;
+            transition: all 0.2s;
+        }
+        .choice:hover { border-color: #aaa; background: #fafafa; }
+        .choice.active { border-color: var(--green); background: #e8f0fe; }
+        .choice svg { margin-bottom: 8px; color: var(--green); }
+        .choice h3 { font-size: 14px; font-weight: 600; margin: 0 0 4px; }
+        .choice p { font-size: 12px; color: var(--text-muted); margin: 0; }
+        .btn-start {
+            background: var(--green); border: none; color: #fff;
+            padding: 8px 20px; border-radius: 6px; font-size: 14px;
+            font-weight: 600; display: flex; align-items: center; gap: 6px;
+        }
+        .btn-start:hover { background: #1a7fd4; }
+
+        /* ===== ERROR MODAL ===== */
+        .error-box {
+            background: #fef2f2; border: 1px solid #fca5a5;
+            border-radius: 6px; padding: 14px; margin-bottom: 14px;
+        }
+        .error-box h3 {
+            font-size: 13px; font-weight: 600; color: #dc2626;
+            margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+        }
+        .error-content {
+            font-family: var(--font-code); font-size: 12px;
+            white-space: pre-wrap; max-height: 260px; overflow: auto;
+            padding: 10px; background: #fff; border: 1px solid #eee;
+            border-radius: 4px; color: #333;
+        }
+        .btn-dismiss {
+            background: #e5e5e5; border: none; color: #333;
+            padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 500;
+        }
+        .btn-dismiss:hover { background: #d5d5d5; }
+        .modal-close {
+            background: none; border: none; color: #999;
+            font-size: 18px; cursor: pointer; width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+        }
+        .modal-close:hover { background: #f0f0f0; color: #333; }
+
+        /* ===== CUSTOM DIALOG MODAL ===== */
+        .dialog-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1100; opacity: 0; visibility: hidden; transition: all 0.25s;
+        }
+        .dialog-overlay.active { opacity: 1; visibility: visible; }
+        .dialog-box {
+            background: #fff; border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 420px; max-width: 92%;
+            transform: translateY(16px); opacity: 0; transition: all 0.25s;
+        }
+        .dialog-overlay.active .dialog-box { transform: translateY(0); opacity: 1; }
+        .dialog-header {
+            padding: 20px 24px 16px; border-bottom: 1px solid #eee;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .dialog-header h2 { font-size: 16px; font-weight: 700; color: #111; }
+        .dialog-close {
+            background: none; border: none; color: #999;
+            font-size: 18px; cursor: pointer; width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center; border-radius: 50%;
+        }
+        .dialog-close:hover { background: #f0f0f0; color: #333; }
+        .dialog-body {
+            padding: 20px 24px; font-size: 14px; color: #333; line-height: 1.6;
+            white-space: pre-line;
+        }
+        .dialog-input {
+            width: 100%; padding: 9px 14px;
+            border: 1px solid #d4d4d4; border-radius: 6px;
+            font-size: 14px; font-family: var(--font);
+            margin-top: 12px;
+        }
+        .dialog-input:focus {
+            outline: none; border-color: var(--green);
+            box-shadow: 0 0 0 2px rgba(10,102,194,0.15);
+        }
+        .dialog-footer {
+            padding: 14px 24px; border-top: 1px solid #eee;
+            display: flex; justify-content: flex-end; gap: 10px;
+        }
+        .dialog-btn {
+            padding: 7px 18px; border-radius: 6px; font-size: 13px;
+            font-weight: 500; border: none; cursor: pointer; font-family: var(--font);
+        }
+        .dialog-btn-cancel { background: #e5e5e5; color: #333; }
+        .dialog-btn-cancel:hover { background: #d5d5d5; }
+        .dialog-btn-ok { background: var(--green); color: #fff; }
+        .dialog-btn-ok:hover { background: var(--green-dark); }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed; bottom: 20px; right: 20px;
+            background: #fff; padding: 12px 16px; border-radius: 8px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+            display: flex; align-items: center; gap: 10px;
+            transform: translateX(120%); transition: transform 0.3s;
+            z-index: 1100; max-width: 340px;
+        }
+        .toast.active { transform: translateX(0); }
+        .toast-dot {
+            width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+        }
+        .toast-dot.success { background: var(--green); }
+        .toast-dot.error { background: #dc2626; }
+        .toast-dot.info { background: var(--blue-toggle); }
+        .toast-text { font-size: 13px; color: #333; flex: 1; }
+        .toast-close {
+            background: none; border: none; color: #999; font-size: 14px;
+            cursor: pointer; padding: 2px;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<!-- Welcome Modal -->
+<div id="welcomeModal" class="modal-overlay active">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C8 2 4 6.5 4 11c0 3.5 2 6.5 5 8 .3-1.5.8-3 1.5-4.5C11.2 13 12 11 12 9c0 3 1.5 6 3 8.5.8 1.3 1.3 2.8 1.5 4C19.5 19.5 20 16 20 13c0-6-4-11-8-11z" fill="#0a66c2"/></svg>
+                MeineLatex
+            </h2>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label" for="usernameInput">Your Name</label>
+                <input type="text" id="usernameInput" class="form-input" placeholder="Enter your name">
+                <div class="form-hint">Displayed to other collaborators</div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">What would you like to do?</label>
+                <div class="choices">
+                    <div id="newProjectChoice" class="choice active">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg>
+                        <h3>New Project</h3>
+                        <p>Start a fresh document</p>
+                    </div>
+                    <div id="joinProjectChoice" class="choice">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                        <h3>Join Project</h3>
+                        <p>Collaborate on existing</p>
+                    </div>
+                </div>
+            </div>
+            <div id="joinProjectForm" class="form-group hidden">
+                <label class="form-label" for="projectIdInput">Project ID</label>
+                <input type="text" id="projectIdInput" class="form-input" placeholder="Paste the project ID">
+                <div class="form-hint">Ask your collaborator for the project ID</div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="startEditingBtn" class="btn-start">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                Start Editing
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Error Modal -->
+<div id="dialogOverlay" class="dialog-overlay">
+    <div class="dialog-box">
+        <div class="dialog-header">
+            <h2 id="dialogTitle"></h2>
+            <button class="dialog-close" id="dialogCloseBtn">&times;</button>
+        </div>
+        <div class="dialog-body" id="dialogBody"></div>
+        <div class="dialog-footer" id="dialogFooter"></div>
+    </div>
+</div>
+
+<div id="errorModal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center">
+            <h2>Compilation Error</h2>
+            <button class="modal-close" id="closeErrorBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="error-box">
+                <h3>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                    Compilation Failed
+                </h3>
+                <div id="errorContent" class="error-content"></div>
+            </div>
+            <p style="font-size:12px;color:#666">Check for missing braces, backslashes, or undefined commands.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-dismiss" id="dismissErrorBtn">Dismiss</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== TOP BAR ===== -->
+<div class="topbar">
+    <div class="topbar-left">
+        <div class="topbar-logo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2C8 2 4 6.5 4 11c0 3.5 2 6.5 5 8 .3-1.5.8-3 1.5-4.5C11.2 13 12 11 12 9c0 3 1.5 6 3 8.5.8 1.3 1.3 2.8 1.5 4C19.5 19.5 20 16 20 13c0-6-4-11-8-11z" fill="#0a66c2"/></svg>
+        </div>
+        <button class="topbar-menu">File</button>
+        <button class="topbar-menu">Edit</button>
+        <button class="topbar-menu">Insert</button>
+        <button class="topbar-menu">Format</button>
+        <button class="topbar-menu">Help</button>
+    </div>
+    <div class="topbar-center">
+        <button class="topbar-docname" id="topbarDocName">
+            <span>Untitled</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+    </div>
+    <div class="topbar-right">
+        <div id="topbarUsers" style="display:flex;align-items:center;gap:-4px;margin-right:6px"></div>
+        <button class="topbar-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            History
+        </button>
+        <button class="topbar-action">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></svg>
+            Layout
+        </button>
+        <button class="btn-share" id="shareBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+            Share
+        </button>
+    </div>
+</div>
+
+<!-- ===== WORKSPACE ===== -->
+<div class="workspace">
+
+    <!-- Icon sidebar -->
+    <div class="icon-sidebar">
+        <button class="sidebar-btn active" aria-label="Files">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+        </button>
+        <button class="sidebar-btn" aria-label="Search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        </button>
+        <button class="sidebar-btn" aria-label="References">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+        </button>
+        <button class="sidebar-btn" aria-label="Outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
+        </button>
+        <button class="sidebar-btn" aria-label="Git">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 012 2v7M6 9v12"/></svg>
+        </button>
+        <div class="sidebar-spacer"></div>
+        <button class="sidebar-btn" aria-label="Help">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        </button>
+        <button class="sidebar-btn" aria-label="Settings" style="margin-bottom:6px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </button>
+    </div>
+
+    <!-- Editor panel -->
+    <div class="editor-panel" id="editorPanel">
+        <!-- File tabs -->
+        <div class="file-tabs">
+            <div class="file-tab">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                <span>main.tex</span>
+            </div>
+        </div>
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <button class="tool-btn" aria-label="Copy" title="Copy"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></button>
+            <button class="tool-btn" aria-label="Undo" title="Undo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 00-9-9 9 9 0 00-6.69 3L3 13"/></svg></button>
+            <button class="tool-btn" aria-label="Redo" title="Redo"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 019-9 9 9 0 016.69 3L21 13"/></svg></button>
+            <div class="tool-sep"></div>
+            <button class="tool-btn" aria-label="Font" title="Font" style="font-size:14px;font-weight:700;font-family:serif;gap:2px">T<span style="font-size:11px">T</span><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button>
+            <div class="tool-sep"></div>
+            <button class="tool-btn" aria-label="Bold" title="Bold" style="font-size:14px;font-weight:800;font-family:serif;padding:4px 7px">B</button>
+            <button class="tool-btn" aria-label="Italic" title="Italic" style="font-size:14px;font-style:italic;font-family:serif;padding:4px 7px">I</button>
+            <div class="tool-sep"></div>
+            <button class="tool-btn" aria-label="Math" title="Math" style="font-size:15px">Ω</button>
+            <button class="tool-btn" aria-label="Link" title="Link"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg></button>
+            <button class="tool-btn" aria-label="Figure" title="Figure"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
+            <button class="tool-btn" aria-label="Table" title="Table"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button>
+            <button class="tool-btn" aria-label="More" title="More"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+            <div class="tool-spacer"></div>
+            <div class="toggle-group">
+                <button class="toggle-btn active">Code</button>
+                <button class="toggle-btn">Visual</button>
+            </div>
+            <div class="tool-sep"></div>
+            <button class="tool-btn" style="font-size:12px;gap:4px" aria-label="Editing mode">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Editing
+                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <button class="tool-btn" aria-label="Search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></button>
+        </div>
+        <!-- Editor body -->
+        <div class="editor-body">
+            <textarea id="editor"></textarea>
+        </div>
+    </div>
+
+    <!-- Divider -->
+    <div class="panel-divider" id="resizer"></div>
+
+    <!-- PDF Preview -->
+    <div class="preview-panel" id="previewPanel">
+        <div class="preview-toolbar">
+            <div class="btn-recompile">
+                <button class="btn-recompile-main" id="compileBtn">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Recompile
+                </button>
+                <button class="btn-recompile-drop" aria-label="Compile options">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+            </div>
+            <div class="page-nav">
+                <button aria-label="Previous page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 15l-6-6-6 6"/></svg></button>
+                <input type="text" class="page-input" value="1" readonly>
+                <span style="color:#888;font-size:12px">/ 1</span>
+                <button aria-label="Next page"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
+            <button class="tool-btn" id="downloadPdfBtn" aria-label="Download PDF" title="Download PDF">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            </button>
+            <div class="tool-spacer"></div>
+            <button class="tool-btn" aria-label="Zoom out"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+            <button class="tool-btn" aria-label="Zoom in"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button>
+            <span style="font-size:12px;color:#666;margin-left:4px" id="zoomLabel">100%</span>
+        </div>
+        <div class="preview-body" style="position:relative">
+            <iframe id="pdfPreview" class="pdf-frame"></iframe>
+            <div class="pdf-loading" id="pdfLoading">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
+                <p style="margin-top:10px;font-size:13px">Compiling...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+    <div class="toast-dot info" id="toastDot"></div>
+    <div class="toast-text" id="toastText">Notification</div>
+    <button class="toast-close" id="toastClose">&times;</button>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/stex/stex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>
+    let editor, socket, projectId = null, username = null;
+    let lastSentContent = '', isCompiling = false, sendChangeTimeout = null;
+
+    const $ = id => document.getElementById(id);
+
+    function dialogPrompt(message, defaultValue, title) {
+        return new Promise(resolve => {
+            const overlay = $('dialogOverlay');
+            $('dialogTitle').textContent = title || 'Input';
+            const body = $('dialogBody');
+            body.innerHTML = '';
+            if (message) { const msg = document.createElement('div'); msg.textContent = message; msg.style.marginBottom = '4px'; body.appendChild(msg); }
+            const inputEl = document.createElement('input'); inputEl.type = 'text'; inputEl.className = 'dialog-input'; inputEl.value = defaultValue || '';
+            body.appendChild(inputEl);
+            const footer = $('dialogFooter'); footer.innerHTML = '';
+            const close = (v) => { overlay.classList.remove('active'); resolve(v); };
+            const cancelBtn = document.createElement('button'); cancelBtn.className = 'dialog-btn dialog-btn-cancel'; cancelBtn.textContent = 'Cancel';
+            cancelBtn.addEventListener('click', () => close(null)); footer.appendChild(cancelBtn);
+            const okBtn = document.createElement('button'); okBtn.className = 'dialog-btn dialog-btn-ok'; okBtn.textContent = 'OK';
+            okBtn.addEventListener('click', () => close(inputEl.value)); footer.appendChild(okBtn);
+            inputEl.addEventListener('keydown', e => { if (e.key === 'Enter') close(inputEl.value); if (e.key === 'Escape') close(null); });
+            $('dialogCloseBtn').onclick = () => close(null);
+            overlay.onclick = (e) => { if (e.target === overlay) close(null); };
+            overlay.classList.add('active');
+            setTimeout(() => { inputEl.focus(); inputEl.select(); }, 100);
+        });
+    }
+
+    const welcomeModal = $('welcomeModal');
+    const usernameInput = $('usernameInput');
+    const newProjectChoice = $('newProjectChoice');
+    const joinProjectChoice = $('joinProjectChoice');
+    const joinProjectForm = $('joinProjectForm');
+    const projectIdInput = $('projectIdInput');
+    const startEditingBtn = $('startEditingBtn');
+    const topbarDocName = $('topbarDocName');
+    const topbarUsers = $('topbarUsers');
+    const compileBtn = $('compileBtn');
+    const downloadPdfBtn = $('downloadPdfBtn');
+    const shareBtn = $('shareBtn');
+    const pdfPreview = $('pdfPreview');
+    const pdfLoading = $('pdfLoading');
+    const errorModal = $('errorModal');
+    const errorContent = $('errorContent');
+    const toast = $('toast');
+    const toastDot = $('toastDot');
+    const toastText = $('toastText');
+    const resizer = $('resizer');
+
+    function initEditor() {
+        editor = CodeMirror.fromTextArea($('editor'), {
+            mode: 'stex',
+            theme: 'default',
+            lineNumbers: true,
+            matchBrackets: true,
+            lineWrapping: true,
+            autofocus: true,
+            indentUnit: 2,
+            smartIndent: true,
+            tabSize: 2,
+            extraKeys: {
+                'Tab': cm => {
+                    if (cm.somethingSelected()) cm.indentSelection('add');
+                    else cm.replaceSelection('  ', 'end');
+                }
+            }
+        });
+        editor.on('change', (instance, changeObj) => {
+            if (!socket || changeObj.origin === 'setValue') return;
+            const content = editor.getValue();
+            clearTimeout(sendChangeTimeout);
+            sendChangeTimeout = setTimeout(() => {
+                if (content !== lastSentContent) {
+                    socket.emit('content-change', { projectId, content });
+                    lastSentContent = content;
+                }
+            }, 300);
+        });
+    }
+
+    function initSocket() {
+        socket = io();
+        socket.on('connect', () => {
+            showToast('info', 'Connected to server');
+            socket.emit('join', { projectId, username });
+            addUserAvatar(socket.id, username);
+            loadProject();
+        });
+        socket.on('connect_error', () => {
+            showToast('error', 'Connection failed');
+        });
+        socket.on('user-joined', ({ userId, username }) => {
+            addUserAvatar(userId, username);
+            showToast('info', username + ' joined');
+        });
+        socket.on('active-users', (users) => {
+            topbarUsers.innerHTML = '';
+            users.forEach(u => addUserAvatar(u.id, u.username));
+        });
+        socket.on('content-change', ({ content }) => {
+            const pos = editor.getCursor();
+            editor.setValue(content);
+            lastSentContent = content;
+            editor.setCursor(pos);
+        });
+        socket.on('compilation-result', ({ success, error }) => {
+            isCompiling = false;
+            compileBtn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg> Recompile';
+            if (success) {
+                showToast('success', 'Compiled successfully');
+            } else {
+                errorContent.textContent = error;
+                errorModal.classList.add('active');
+                showToast('error', 'Compilation failed');
+            }
+        });
+        socket.on('compilation-complete', () => {
+            updatePdfPreview();
+        });
+        socket.on('user-left', ({ userId, username }) => {
+            const el = topbarUsers.querySelector('[data-uid="' + userId + '"]');
+            if (el) el.remove();
+            showToast('info', username + ' left');
+        });
+    }
+
+    async function loadProject() {
+        try {
+            const res = await fetch('/api/projects/' + projectId);
+            if (res.ok) {
+                const data = await res.json();
+                editor.setValue(data.content);
+                lastSentContent = data.content;
+                compileDocument();
+            } else {
+                showToast('error', 'Failed to load project');
+            }
+        } catch (e) {
+            showToast('error', 'Error loading project');
+        }
+    }
+
+    const COLORS = ['#e8a435','#5b7dbd','#c084fc','#fb923c','#f472b6','#34d399','#60a5fa','#a78bfa'];
+    function getColor(id) {
+        let h = 0;
+        for (let i = 0; i < id.length; i++) h = id.charCodeAt(i) + ((h << 5) - h);
+        return COLORS[Math.abs(h) % COLORS.length];
+    }
+
+    function addUserAvatar(userId, name) {
+        if (topbarUsers.querySelector('[data-uid="' + userId + '"]')) return;
+        const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        const div = document.createElement('div');
+        div.dataset.uid = userId;
+        div.title = name;
+        div.style.cssText = 'width:28px;height:28px;border-radius:50%;background:' + getColor(userId) + ';border:2px solid #3c3c3c;display:flex;align-items:center;justify-content:center;font-size:11px;color:white;font-weight:600;margin-left:-4px;cursor:default';
+        div.textContent = initials;
+        topbarUsers.appendChild(div);
+    }
+
+    function compileDocument() {
+        if (isCompiling) return;
+        isCompiling = true;
+        compileBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" style="animation:spin 1s linear infinite"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg> Compiling...';
+        pdfLoading.classList.remove('hidden');
+        socket.emit('compile', { projectId });
+    }
+
+    function updatePdfPreview() {
+        pdfPreview.src = '/api/projects/' + projectId + '/pdf?t=' + Date.now();
+        pdfPreview.onload = () => { pdfLoading.classList.add('hidden'); };
+    }
+
+    function showToast(type, message) {
+        toastDot.className = 'toast-dot ' + type;
+        toastText.textContent = message;
+        toast.classList.add('active');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('active'), 3500);
+    }
+
+    // Event listeners
+    newProjectChoice.addEventListener('click', () => {
+        newProjectChoice.classList.add('active');
+        joinProjectChoice.classList.remove('active');
+        joinProjectForm.classList.add('hidden');
+    });
+    joinProjectChoice.addEventListener('click', () => {
+        joinProjectChoice.classList.add('active');
+        newProjectChoice.classList.remove('active');
+        joinProjectForm.classList.remove('hidden');
+    });
+
+    startEditingBtn.addEventListener('click', async () => {
+        username = usernameInput.value.trim() || 'User-' + Math.floor(Math.random() * 10000);
+        if (newProjectChoice.classList.contains('active')) {
+            try {
+                const res = await fetch('/api/projects', { method: 'POST' });
+                const data = await res.json();
+                if (data.success) { projectId = data.projectId; }
+                else { showToast('error', 'Failed to create project'); return; }
+            } catch (e) { showToast('error', e.message); return; }
+        } else {
+            projectId = projectIdInput.value.trim();
+            if (!projectId) { showToast('error', 'Enter a project ID'); return; }
+        }
+        welcomeModal.classList.remove('active');
+        topbarDocName.querySelector('span').textContent = 'Project';
+        initEditor();
+        initSocket();
+        initResizer();
+    });
+
+    compileBtn.addEventListener('click', () => compileDocument());
+
+    downloadPdfBtn.addEventListener('click', () => {
+        window.open('/api/projects/' + projectId + '/pdf', '_blank');
+    });
+
+    shareBtn.addEventListener('click', () => {
+        const url = window.location.origin + '?project=' + projectId;
+        navigator.clipboard.writeText(url).then(
+            () => showToast('success', 'Share link copied'),
+            () => dialogPrompt('Copy this link:', url, 'Share')
+        );
+    });
+
+    $('closeErrorBtn').addEventListener('click', () => errorModal.classList.remove('active'));
+    $('dismissErrorBtn').addEventListener('click', () => errorModal.classList.remove('active'));
+    $('toastClose').addEventListener('click', () => toast.classList.remove('active'));
+
+    // Resizer
+    function initResizer() {
+        let startX, startW;
+        const ep = $('editorPanel'), pp = $('previewPanel');
+        resizer.addEventListener('mousedown', e => {
+            startX = e.clientX;
+            startW = ep.getBoundingClientRect().width;
+            const ws = document.querySelector('.workspace').getBoundingClientRect().width;
+            const onMove = e2 => {
+                const nw = Math.max(startW + e2.clientX - startX, 200);
+                if (ws - nw < 200) return;
+                const pct = (nw / ws) * 100;
+                ep.style.flex = '0 0 ' + pct + '%';
+                pp.style.flex = '1 1 ' + (100 - pct) + '%';
+            };
+            const onUp = () => {
+                document.removeEventListener('mousemove', onMove);
+                document.removeEventListener('mouseup', onUp);
+                document.documentElement.style.cursor = '';
+            };
+            document.addEventListener('mousemove', onMove);
+            document.addEventListener('mouseup', onUp);
+            document.documentElement.style.cursor = 'col-resize';
+            e.preventDefault();
+        });
+    }
+
+    // URL project param
+    window.addEventListener('DOMContentLoaded', () => {
+        const p = new URLSearchParams(window.location.search).get('project');
+        if (p) {
+            joinProjectChoice.click();
+            projectIdInput.value = p;
+        }
+        setTimeout(() => usernameInput.focus(), 200);
+    });
+</script>
+</body>
+</html>

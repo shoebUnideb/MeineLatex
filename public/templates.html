@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeineLatex - Templates</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Source+Code+Pro:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green: #4CAF50;
+            --green-hover: #43A047;
+            --green-light: #e8f5e9;
+            --text: #333;
+            --text-secondary: #666;
+            --text-muted: #999;
+            --border: #e0e0e0;
+            --bg: #f9f9f9;
+            --hover-bg: #f5f5f5;
+            --font: 'Lato', system-ui, -apple-system, sans-serif;
+            --font-code: 'Source Code Pro', monospace;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: var(--font); background: var(--bg); min-height: 100vh; }
+
+        /* Top nav */
+        .topnav {
+            height: 56px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .topnav-brand {
+            display: flex; align-items: center; gap: 8px;
+            text-decoration: none; color: var(--text);
+        }
+        .topnav-brand span { font-size: 22px; font-weight: 700; color: var(--green); }
+        .topnav-brand small { font-size: 11px; color: var(--text-muted); display: block; margin-top: -2px; }
+        .topnav-links { display: flex; align-items: center; gap: 24px; }
+        .topnav-links a {
+            text-decoration: none; color: var(--text-secondary);
+            font-size: 14px; font-weight: 500; padding: 4px 0;
+            border-bottom: 2px solid transparent;
+        }
+        .topnav-links a:hover { color: var(--text); }
+        .topnav-links a.active { color: var(--green); border-bottom-color: var(--green); }
+        .btn-dashboard {
+            background: none; border: 1px solid var(--border);
+            padding: 7px 16px; border-radius: 4px; font-size: 13px;
+            color: var(--text-secondary); text-decoration: none;
+            font-family: var(--font);
+        }
+        .btn-dashboard:hover { background: var(--hover-bg); color: var(--text); }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #e8f5e9 0%, #fff 100%);
+            padding: 40px 24px;
+            text-align: center;
+        }
+        .hero h1 { font-size: 32px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+        .hero p { font-size: 15px; color: var(--text-secondary); max-width: 600px; margin: 0 auto 20px; }
+        .hero-search {
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+        }
+        .hero-search svg {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%); color: var(--text-muted);
+        }
+        .hero-search input {
+            width: 100%; padding: 12px 16px 12px 42px;
+            border: 1px solid var(--border); border-radius: 8px;
+            font-size: 15px; font-family: var(--font); background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .hero-search input:focus {
+            outline: none; border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(76,175,80,0.15);
+        }
+
+        /* Categories */
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            padding: 0 24px 28px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .cat-btn {
+            padding: 6px 16px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: #fff;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: var(--font);
+            color: var(--text-secondary);
+            transition: all 0.15s;
+        }
+        .cat-btn:hover { border-color: var(--green); color: var(--green); }
+        .cat-btn.active {
+            background: var(--green);
+            color: #fff;
+            border-color: var(--green);
+        }
+
+        /* Template grid */
+        .main { max-width: 1200px; margin: 0 auto; padding: 0 24px 60px; }
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+            margin: 28px 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .section-count {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+        .template-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+        .template-card:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border-color: #ccc;
+        }
+        .template-preview {
+            height: 180px;
+            background: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 12px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        .template-preview::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 30px;
+            background: linear-gradient(transparent, #fff);
+            z-index: 1;
+        }
+        .doc-page {
+            width: 100%;
+            max-width: 200px;
+            background: #fff;
+            box-shadow: none;
+            padding: 14px 12px;
+            font-family: 'Times New Roman', 'Noto Serif', Georgia, serif;
+            overflow: hidden;
+            height: 240px;
+        }
+        .doc-page .doc-title {
+            font-size: 9px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 3px;
+            color: #111;
+            line-height: 1.3;
+        }
+        .doc-page .doc-author {
+            font-size: 6px;
+            text-align: center;
+            color: #555;
+            margin-bottom: 2px;
+        }
+        .doc-page .doc-date {
+            font-size: 5.5px;
+            text-align: center;
+            color: #888;
+            margin-bottom: 6px;
+        }
+        .doc-page .doc-section {
+            font-size: 7px;
+            font-weight: 700;
+            margin: 5px 0 2px;
+            color: #111;
+        }
+        .doc-page .doc-text {
+            font-size: 5.5px;
+            line-height: 1.5;
+            color: #444;
+            margin-bottom: 3px;
+        }
+        .doc-page .doc-item {
+            font-size: 5.5px;
+            line-height: 1.5;
+            color: #444;
+            padding-left: 8px;
+            position: relative;
+        }
+        .doc-page .doc-item::before {
+            content: '\2022';
+            position: absolute;
+            left: 2px;
+        }
+        .doc-page .doc-equation {
+            font-size: 6px;
+            text-align: center;
+            color: #333;
+            font-style: italic;
+            margin: 4px 0;
+            padding: 2px 0;
+        }
+        .doc-page .doc-abstract-label {
+            font-size: 6px;
+            font-weight: 700;
+            text-align: center;
+            margin: 4px 0 1px;
+            color: #111;
+        }
+        .doc-page .doc-abstract {
+            font-size: 5.5px;
+            font-style: italic;
+            color: #555;
+            text-align: justify;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+        .doc-page .doc-hrule {
+            border: none;
+            border-top: 0.5px solid #ccc;
+            margin: 4px 0;
+        }
+        .doc-page .doc-two-col {
+            column-count: 2;
+            column-gap: 6px;
+            font-size: 5px;
+            line-height: 1.5;
+            color: #444;
+        }
+        .template-info {
+            padding: 14px 16px;
+        }
+        .template-info h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 4px;
+        }
+        .template-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+        .template-info .template-cat {
+            display: inline-block;
+            font-size: 11px;
+            color: var(--green);
+            background: var(--green-light);
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        /* Template detail modal */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1000;
+            opacity: 0; visibility: hidden;
+            transition: all 0.2s;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            width: 720px;
+            max-width: 95%;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-header {
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid #eee;
+            flex-shrink: 0;
+        }
+        .modal-header h2 { font-size: 20px; font-weight: 700; }
+        .modal-header p { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+        .modal-close {
+            background: none; border: none; font-size: 22px;
+            cursor: pointer; color: #999; padding: 0 4px;
+        }
+        .modal-close:hover { color: #333; }
+        .modal-body {
+            flex: 1;
+            overflow: auto;
+            padding: 0;
+        }
+        .modal-code {
+            font-family: var(--font-code);
+            font-size: 12px;
+            line-height: 1.6;
+            padding: 20px 24px;
+            white-space: pre;
+            overflow-x: auto;
+            background: #fafafa;
+            color: #333;
+            margin: 0;
+        }
+        .modal-footer {
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #eee;
+            flex-shrink: 0;
+        }
+        .modal-cat {
+            font-size: 13px;
+            color: var(--green);
+            background: var(--green-light);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        .btn-use {
+            background: var(--green);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-use:hover { background: var(--green-hover); }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+        .no-results h3 { color: var(--text); margin-bottom: 6px; }
+
+        /* ===== CUSTOM DIALOG MODAL ===== */
+        .dialog-overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 1100; opacity: 0; visibility: hidden; transition: all 0.2s;
+        }
+        .dialog-overlay.active { opacity: 1; visibility: visible; }
+        .dialog-box {
+            background: #fff; border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            width: 420px; max-width: 92%;
+            transform: translateY(16px); opacity: 0; transition: all 0.2s;
+        }
+        .dialog-overlay.active .dialog-box { transform: translateY(0); opacity: 1; }
+        .dialog-header {
+            padding: 20px 24px 16px; border-bottom: 1px solid #eee;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .dialog-header h2 { font-size: 16px; font-weight: 700; color: #111; }
+        .dialog-close {
+            background: none; border: none; color: #999;
+            font-size: 18px; cursor: pointer; width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center; border-radius: 50%;
+        }
+        .dialog-close:hover { background: #f0f0f0; color: #333; }
+        .dialog-body {
+            padding: 20px 24px; font-size: 14px; color: #333; line-height: 1.6;
+            white-space: pre-line;
+        }
+        .dialog-footer {
+            padding: 14px 24px; border-top: 1px solid #eee;
+            display: flex; justify-content: flex-end; gap: 10px;
+        }
+        .dialog-btn {
+            padding: 8px 18px; border-radius: 6px; font-size: 14px;
+            font-weight: 500; border: none; cursor: pointer;
+            font-family: var(--font); transition: background 0.15s;
+        }
+        .dialog-btn-cancel { background: #f5f5f5; border: 1px solid #e0e0e0; color: #333; }
+        .dialog-btn-cancel:hover { background: #eee; }
+        .dialog-btn-ok { background: var(--green); color: #fff; font-weight: 600; }
+        .dialog-btn-ok:hover { background: var(--green-hover); }
+    </style>
+</head>
+<body>
+
+<nav class="topnav">
+    <a href="/dashboard.html" class="topnav-brand">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 2C8 2 4 6.5 4 11c0 3.5 2 6.5 5 8 .3-1.5.8-3 1.5-4.5C11.2 13 12 11 12 9c0 3 1.5 6 3 8.5.8 1.3 1.3 2.8 1.5 4C19.5 19.5 20 16 20 13c0-6-4-11-8-11z" fill="#4CAF50"/></svg>
+        <div>
+            <span>MeineLatex</span>
+            <small>A Self-Hosted Solution</small>
+        </div>
+    </a>
+    <div class="topnav-links">
+        <a href="/templates.html" class="active">Templates</a>
+        <a href="#">Help</a>
+    </div>
+    <a href="/dashboard.html" class="btn-dashboard">Back to Dashboard</a>
+</nav>
+
+<div class="hero">
+    <h1>LaTeX Templates</h1>
+    <p>Start your document from a professionally designed template. Choose from papers, theses, CVs, presentations, and more.</p>
+    <div class="hero-search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="searchInput" placeholder="Search templates...">
+    </div>
+</div>
+
+<div class="categories" id="categories"></div>
+
+<div class="main" id="main"></div>
+
+<!-- Custom Dialog Modal -->
+<div id="dialogOverlay" class="dialog-overlay">
+    <div class="dialog-box">
+        <div class="dialog-header">
+            <h2 id="dialogTitle"></h2>
+            <button class="dialog-close" id="dialogCloseBtn">&times;</button>
+        </div>
+        <div class="dialog-body" id="dialogBody"></div>
+        <div class="dialog-footer" id="dialogFooter"></div>
+    </div>
+</div>
+
+<!-- Template detail modal -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <h2 id="modalTitle"></h2>
+                <p id="modalDesc"></p>
+            </div>
+            <button class="modal-close" id="closeDetail">&times;</button>
+        </div>
+        <div class="modal-body">
+            <pre class="modal-code" id="modalCode"></pre>
+        </div>
+        <div class="modal-footer">
+            <span class="modal-cat" id="modalCat"></span>
+            <button class="btn-use" id="useTemplateBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg>
+                Use This Template
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="/templates-data.js"></script>
+<script>
+    // ===== Custom Dialog System =====
+    function dialogAlert(message, title) {
+        return new Promise(resolve => {
+            const overlay = document.getElementById('dialogOverlay');
+            document.getElementById('dialogTitle').textContent = title || 'Info';
+            document.getElementById('dialogBody').textContent = message || '';
+            const footer = document.getElementById('dialogFooter');
+            footer.innerHTML = '';
+            const close = () => { overlay.classList.remove('active'); resolve(true); };
+            const okBtn = document.createElement('button');
+            okBtn.className = 'dialog-btn dialog-btn-ok';
+            okBtn.textContent = 'OK';
+            okBtn.addEventListener('click', close);
+            footer.appendChild(okBtn);
+            document.getElementById('dialogCloseBtn').onclick = close;
+            overlay.onclick = (e) => { if (e.target === overlay) close(); };
+            overlay.classList.add('active');
+            setTimeout(() => okBtn.focus(), 100);
+        });
+    }
+
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let selectedTemplate = null;
+
+    function init() {
+        renderCategories();
+        renderTemplates();
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            searchQuery = e.target.value.toLowerCase();
+            renderTemplates();
+        });
+    }
+
+    function renderCategories() {
+        const container = document.getElementById('categories');
+        const allBtn = document.createElement('button');
+        allBtn.className = 'cat-btn active';
+        allBtn.textContent = 'All';
+        allBtn.addEventListener('click', () => setCategory('All'));
+        container.appendChild(allBtn);
+
+        TEMPLATE_CATEGORIES.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.className = 'cat-btn';
+            btn.textContent = cat;
+            btn.addEventListener('click', () => setCategory(cat));
+            container.appendChild(btn);
+        });
+    }
+
+    function setCategory(cat) {
+        activeCategory = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.cat-btn').forEach(b => {
+            if (b.textContent === cat) b.classList.add('active');
+        });
+        renderTemplates();
+    }
+
+    function renderTemplates() {
+        const main = document.getElementById('main');
+        main.innerHTML = '';
+
+        let filtered = TEMPLATES;
+        if (activeCategory !== 'All') {
+            filtered = filtered.filter(t => t.category === activeCategory);
+        }
+        if (searchQuery) {
+            filtered = filtered.filter(t =>
+                t.name.toLowerCase().includes(searchQuery) ||
+                t.description.toLowerCase().includes(searchQuery) ||
+                t.category.toLowerCase().includes(searchQuery)
+            );
+        }
+
+        if (filtered.length === 0) {
+            main.innerHTML = '<div class="no-results"><h3>No templates found</h3><p>Try a different search term or category.</p></div>';
+            return;
+        }
+
+        if (activeCategory === 'All' && !searchQuery) {
+            const groups = {};
+            filtered.forEach(t => {
+                if (!groups[t.category]) groups[t.category] = [];
+                groups[t.category].push(t);
+            });
+            Object.keys(groups).forEach(cat => {
+                const title = document.createElement('div');
+                title.className = 'section-title';
+                title.innerHTML = cat + ' <span class="section-count">(' + groups[cat].length + ')</span>';
+                main.appendChild(title);
+
+                const grid = document.createElement('div');
+                grid.className = 'template-grid';
+                groups[cat].forEach(t => grid.appendChild(createCard(t)));
+                main.appendChild(grid);
+            });
+        } else {
+            const title = document.createElement('div');
+            title.className = 'section-title';
+            title.innerHTML = (activeCategory === 'All' ? 'Search Results' : activeCategory) +
+                ' <span class="section-count">(' + filtered.length + ')</span>';
+            main.appendChild(title);
+
+            const grid = document.createElement('div');
+            grid.className = 'template-grid';
+            filtered.forEach(t => grid.appendChild(createCard(t)));
+            main.appendChild(grid);
+        }
+    }
+
+    function renderPreview(content) {
+        let html = '';
+        const extract = (cmd) => {
+            const re = new RegExp('\\\\' + cmd + '\\s*\\{([^}]*)\\}');
+            const m = content.match(re);
+            return m ? m[1].replace(/\\\\/g, '').replace(/\\[a-zA-Z]+/g, '').trim() : null;
+        };
+        const title = extract('title');
+        const author = extract('author');
+        const date = extract('date');
+
+        if (title) html += `<div class="doc-title">${escapeHtml(title)}</div>`;
+        if (author) html += `<div class="doc-author">${escapeHtml(author)}</div>`;
+        if (date) {
+            const d = date === '\\today' ? 'December 2026' : escapeHtml(date);
+            html += `<div class="doc-date">${d}</div>`;
+        }
+        if (title || author) html += `<hr class="doc-hrule">`;
+
+        const abstractMatch = content.match(/\\begin\{abstract\}([\s\S]*?)\\end\{abstract\}/);
+        if (abstractMatch) {
+            html += `<div class="doc-abstract-label">Abstract</div>`;
+            const abText = abstractMatch[1].replace(/\\[a-zA-Z]+(\{[^}]*\})?/g, ' ').replace(/[{}\\]/g, '').replace(/\s+/g, ' ').trim();
+            html += `<div class="doc-abstract">${escapeHtml(abText.substring(0, 200))}${abText.length > 200 ? '...' : ''}</div>`;
+        }
+
+        const bodyStart = content.indexOf('\\begin{document}');
+        const bodyEnd = content.indexOf('\\end{document}');
+        let body = bodyStart > -1 ? content.substring(bodyStart + 16, bodyEnd > -1 ? bodyEnd : undefined) : content;
+        body = body.replace(/\\maketitle/g, '').replace(/\\begin\{abstract\}[\s\S]*?\\end\{abstract\}/g, '');
+
+        const lines = body.split('\n');
+        let inList = false;
+        let itemCount = 0;
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith('%')) continue;
+
+            if (/^\\section\*?\{(.+?)\}/.test(trimmed)) {
+                const m = trimmed.match(/^\\section\*?\{(.+?)\}/);
+                html += `<div class="doc-section">${escapeHtml(m[1].replace(/\\[a-zA-Z]+/g, ''))}</div>`;
+            } else if (/^\\subsection\*?\{(.+?)\}/.test(trimmed)) {
+                const m = trimmed.match(/^\\subsection\*?\{(.+?)\}/);
+                html += `<div class="doc-section" style="font-size:6px;margin-top:3px">${escapeHtml(m[1].replace(/\\[a-zA-Z]+/g, ''))}</div>`;
+            } else if (/^\\chapter\*?\{(.+?)\}/.test(trimmed)) {
+                const m = trimmed.match(/^\\chapter\*?\{(.+?)\}/);
+                html += `<div class="doc-section" style="font-size:8px">${escapeHtml(m[1].replace(/\\[a-zA-Z]+/g, ''))}</div>`;
+            } else if (/\\begin\{(itemize|enumerate)\}/.test(trimmed)) {
+                inList = true; itemCount = 0;
+            } else if (/\\end\{(itemize|enumerate)\}/.test(trimmed)) {
+                inList = false;
+            } else if (/^\\item/.test(trimmed) && inList) {
+                const itemText = trimmed.replace(/^\\item\s*(\[.*?\])?\s*/, '').replace(/\\[a-zA-Z]+(\{[^}]*\})?/g, ' ').replace(/[{}$\\]/g, '').replace(/\s+/g, ' ').trim();
+                if (itemText) html += `<div class="doc-item">${escapeHtml(itemText.substring(0, 80))}</div>`;
+            } else if (/\\begin\{(equation|align|displaymath)\*?\}/.test(trimmed)) {
+                html += `<div class="doc-equation">f(x) = ax\u00B2 + bx + c</div>`;
+            } else if (/\\begin\{(figure|table)\}/.test(trimmed)) {
+                // skip
+            } else if (/^\\(textbf|textit|emph|underline)\{/.test(trimmed)) {
+                const t = trimmed.replace(/\\[a-zA-Z]+\{([^}]*)\}/g, '$1').replace(/[{}$\\]/g, '').trim();
+                if (t) html += `<div class="doc-text">${escapeHtml(t.substring(0, 120))}</div>`;
+            } else if (!trimmed.startsWith('\\') && !trimmed.startsWith('{') && !trimmed.startsWith('}')) {
+                const cleaned = trimmed.replace(/\\[a-zA-Z]+(\{[^}]*\})?/g, ' ').replace(/[{}$\\~^]/g, '').replace(/\s+/g, ' ').trim();
+                if (cleaned.length > 5) html += `<div class="doc-text">${escapeHtml(cleaned.substring(0, 120))}</div>`;
+            }
+        }
+        if (!html) html = `<div class="doc-title" style="margin-top:40px;color:#999">Document Preview</div>`;
+        return `<div class="doc-page">${html}</div>`;
+    }
+
+    function createCard(t) {
+        const card = document.createElement('div');
+        card.className = 'template-card';
+        card.innerHTML = `
+            <div class="template-preview">${renderPreview(t.content)}</div>
+            <div class="template-info">
+                <h3>${escapeHtml(t.name)}</h3>
+                <p>${escapeHtml(t.description)}</p>
+                <span class="template-cat">${escapeHtml(t.category)}</span>
+            </div>
+        `;
+        card.addEventListener('click', () => openDetail(t));
+        return card;
+    }
+
+    function openDetail(t) {
+        selectedTemplate = t;
+        document.getElementById('modalTitle').textContent = t.name;
+        document.getElementById('modalDesc').textContent = t.description;
+        document.getElementById('modalCode').textContent = t.content;
+        document.getElementById('modalCat').textContent = t.category;
+        document.getElementById('detailModal').classList.add('active');
+    }
+
+    document.getElementById('closeDetail').addEventListener('click', () => {
+        document.getElementById('detailModal').classList.remove('active');
+    });
+    document.getElementById('detailModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) e.currentTarget.classList.remove('active');
+    });
+
+    document.getElementById('useTemplateBtn').addEventListener('click', async () => {
+        if (!selectedTemplate) return;
+        const btn = document.getElementById('useTemplateBtn');
+        btn.disabled = true;
+        btn.textContent = 'Creating...';
+        try {
+            const res = await fetch('/api/projects', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    name: selectedTemplate.name,
+                    content: selectedTemplate.content
+                })
+            });
+            const data = await res.json();
+            if (data.success) {
+                window.location.href = '/editor.html?project=' + data.projectId;
+            } else if (res.status === 401) {
+                window.location.href = '/login.html';
+            } else {
+                dialogAlert('Failed to create project', 'Error');
+            }
+        } catch (e) {
+            dialogAlert('Error creating project', 'Error');
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg> Use This Template';
+    });
+
+    function escapeHtml(text) {
+        const d = document.createElement('div');
+        d.textContent = text;
+        return d.innerHTML;
+    }
+
+    init();
+</script>
+</body>
+</html>
